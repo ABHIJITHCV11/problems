@@ -52,3 +52,22 @@ Sorted → `nums[l]`, `nums[r]` ≥ `nums[i]` > 0 → sum > 0 → no more triple
 | 4Sum | 2 (`i`, `j`) | two pointers | O(n³) |
 
 3 steps + 2 skips: **sort → fix → Two Sum II**, skip duplicate fixed value, skip duplicate `l` after a match.
+
+
+## kona kona
+
+so we are doing sort()
+skipping thing and 2 sum 2
+
+we did skipping thing to avoiud udplicates|
+part 2
+
+then we say
+part 1 is also satisfiled ? (nothing is missed even tho we skipped )
+sio thati t ?
+
+Yes, that's it. The order of reasoning is:
+
+- Sort + Two Sum II alone finds every valid triplet, but some appear more than once (like your brute force did).
+- Add the skips to remove the repeats → Part 2 ✅
+- Check that the skips didn't throw away anything new: each skipped case would only have rebuilt a triplet already found → Part 1 still holds ✅
