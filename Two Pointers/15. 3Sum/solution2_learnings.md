@@ -1,9 +1,27 @@
 ## Proof — Part 1: nothing is missed
 
-- **Inner loop = Two Sum II.** For a fixed `i`, the elimination invariant holds: each move throws away an end that can't pair with any survivor (sorted → `≤` chain). So every pair in `[i+1, n-1]` summing to `-nums[i]` is found.
-- **Skipping duplicate `i` is safe.** If `nums[i] == nums[i-1]`, round `i-1` searched `[i, n-1]`, which includes `[i+1, n-1]`. Every triplet round `i` could find was already found.
-- **Skipping duplicate `l` is safe.** For fixed `i` and a fixed `l` value, the `r` value is forced: `r = -(nums[i] + nums[l])`. Same `l` value → same triplet → nothing new lost.
-- **`break` when `nums[i] > 0` is safe.** Sorted → all three values > 0 → sum > 0.
+**Inner loop = Two Sum II.**
+For one fixed `i`, the two pointers search `nums[i+1 .. n-1]` for pairs summing to `-nums[i]`.
+Same elimination proof as Two Sum II → every such pair is found.
+
+**Skipping a duplicate `i` is safe.**
+Sorted `[-4, -1, -1, 0, 1, 2]`:
+
+```
+i = 1 (value -1) → searches indices 2..5 → [-1, 0, 1, 2]   finds [-1,-1,2], [-1,0,1]
+i = 2 (value -1) → searches indices 3..5 → [0, 1, 2]       would find [-1,0,1] again
+```
+
+Indices 3..5 are inside 2..5, and the first value is the same (−1).
+→ Everything `i = 2` could find, `i = 1` already found → skip `i = 2`, nothing lost.
+General: if `nums[i] == nums[i-1]`, the previous `i` searched a bigger range with the same first value.
+
+**Skipping a duplicate `l` is safe.**
+For a fixed `i` and an `l` value, the `r` value is forced: `nums[r] = -(nums[i] + nums[l])`.
+Same `l` value again → same `r` value → same triplet → nothing new lost.
+
+**`break` when `nums[i] > 0` is safe.**
+Sorted → `nums[l]`, `nums[r]` ≥ `nums[i]` > 0 → sum > 0 → no more triplets possible.
 
 ## Proof — Part 2: nothing is repeated
 
