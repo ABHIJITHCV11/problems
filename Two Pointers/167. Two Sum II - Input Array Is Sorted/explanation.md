@@ -86,3 +86,53 @@ Starting both on the left (`l = 0, r = 1`): too small → both moves increase th
 Sorted input + pair search → pointers at the extremes → each comparison **proves** one end can't be in the answer → throw it away.
 Key sentence: *"every step throws away one end, and I can prove it was never part of the answer."*
 Reused in: 3Sum, 4Sum, Container With Most Water, Boats to Save People.
+
+## Variation: multiple solutions (all unique pairs)
+
+If there can be **many** answers and we need **all unique pairs by value**, don't return on a match.
+Record it, move both pointers, skip duplicate `l`, keep going. This is exactly **3Sum's inner loop**.
+
+```python
+nums.sort()                       # skip if already sorted
+l, r = 0, len(nums) - 1
+res = []
+while l < r:
+    s = nums[l] + nums[r]
+    if s < target:
+        l += 1
+    elif s > target:
+        r -= 1
+    else:
+        res.append([nums[l], nums[r]])
+        l += 1
+        r -= 1
+        while l < r and nums[l] == nums[l - 1]:   # skip duplicate l
+            l += 1
+```
+
+### Why the proof still works
+
+| | One answer | All answers |
+|---|---|---|
+| **Invariant** | The answer pair is inside `[l, r]` | Every answer pair **not yet recorded** is inside `[l, r]` |
+| `s > target` | `r` dead (same `≥` chain) | Same |
+| `s < target` | `l` dead (same `≤` chain) | Same |
+| `s == target` | Return | Record. This `l` value pairs **only** with this `r` value (`r` value is forced: `target - nums[l]`), and vice versa → both used up → move both |
+
+Elimination doesn't care how many answers exist: each discarded end can't be in **any** remaining answer.
+
+### Why skip only `l` (not `r`) after a match
+
+- Skip `l`: the same `l` value would rebuild the same pair → duplicate.
+- No skip needed for `r`: once `l` is a new, bigger value, with the old `r` value → `s > target` → the normal `r -= 1` moves `r` past its duplicates.
+- Skip **only after a match**: before a match, a repeated `l` value was only eliminated (never produced a pair) → nothing to duplicate; the same sum fails the same way and the normal logic moves on.
+
+### What to do after a match — by problem type
+
+| What's asked | After a match |
+|---|---|
+| **One pair** (LC 167) | Return |
+| **All unique pairs by value** (3Sum / 4Sum inner loop) | Record, move both, skip duplicate `l` |
+| **Count all index pairs** (duplicates count separately) | Count the equal-value blocks and multiply; if `nums[l] == nums[r]`, the whole block pairs among itself: k·(k−1)/2 |
+
+3Sum = **for each `i`, run the all-unique-pairs version of Two Sum II** with target `-nums[i]`.
