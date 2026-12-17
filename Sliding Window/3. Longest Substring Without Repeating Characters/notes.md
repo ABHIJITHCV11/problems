@@ -11,6 +11,16 @@ Given a string `s`, return the length of the longest substring with no repeating
 ""         → 0
 ```
 
+## Files
+
+| File | Solution |
+|---|---|
+| [`solution1.py`](solution1.py) | Brute force |
+| [`solution2.py`](solution2.py) | Set with rebuild |
+| [`solution3.py`](solution3.py) | Set, delete from l — `while` ⭐ |
+| [`solution4.py`](solution4.py) | Set, delete from l — `if` |
+| [`solution5.py`](solution5.py) | Dict with last index (jump) ⭐ |
+
 ---
 
 ## Two letters used everywhere below
@@ -37,6 +47,8 @@ Every solution below moves `l` to `dup + 1`. They only differ in **how much work
 ---
 
 ## Solution 1 — Brute force
+
+📄 [`solution1.py`](solution1.py)
 
 **Idea:** try every start `i`. Extend `j` with a set until you hit a duplicate, then stop.
 
@@ -68,6 +80,8 @@ class Solution:
 ---
 
 ## Solution 2 — Set with rebuild (slow, for understanding only)
+
+📄 [`solution2.py`](solution2.py)
 
 **Idea:** on a duplicate, find `dup`, jump `l = dup + 1`, then throw the set away and rebuild it from `l` to `r`.
 
@@ -130,11 +144,15 @@ Check with `"abcabc"` (n = 6, m = 3): `3 + 3 × 3 = 12`
 
 ---
 
-## Solution 3 — Set, delete from l (the main template) ⭐
+## Solutions 3 & 4 — Set, delete from l (the main template) ⭐
 
 **Idea:** on a duplicate, don't rebuild. Just remove from the left one by one until the duplicate is gone.
 
-### 3a — `while` version (learn this one)
+Solutions 3 and 4 are the **same algorithm**, written two ways.
+
+### Solution 3 — `while` version (learn this one)
+
+📄 [`solution3.py`](solution3.py)
 
 ```python
 class Solution:
@@ -153,7 +171,9 @@ class Solution:
         return max_len
 ```
 
-### 3b — `if` version (my Aug 2026 solution)
+### Solution 4 — `if` version (my Aug 2026 solution)
+
+📄 [`solution4.py`](solution4.py)
 
 Same algorithm. `r` waits (doesn't move) while `l` catches up, so the `while` loop is spread across outer-loop iterations.
 
@@ -175,13 +195,13 @@ class Solution:
         return max_len
 ```
 
-**Time: O(n)** (amortized) — for both 3a and 3b
+**Time: O(n)** (amortized) — for both Solution 3 and Solution 4
 
 - One step can delete a lot (e.g. `"abcdefgg"`: the last `g` deletes 7 chars at once).
 - But then all the steps before it deleted nothing.
 - **`l` only moves forward and never passes `r`** → over the whole run, `l` moves at most n times → at most n removals.
 - Total = n adds + n removals = **2n → O(n)**.
-- For 3b: each loop iteration moves either `l` or `r` forward by 1. Each moves at most n times → at most 2n iterations.
+- For Solution 4: each loop iteration moves either `l` or `r` forward by 1. Each moves at most n times → at most 2n iterations.
 
 **Space: O(min(n, m))**
 
@@ -199,7 +219,9 @@ Same here: some steps remove a lot, most remove nothing, but the **total** remov
 
 ---
 
-## Solution 4 — Dict with last index (jump) ⭐
+## Solution 5 — Dict with last index (jump) ⭐
+
+📄 [`solution5.py`](solution5.py)
 
 **Idea:** remember each character's **last index**. On a duplicate inside the window, jump `l` straight to `dup + 1`. Never delete anything from the dict.
 
@@ -242,18 +264,19 @@ Same fix in one line: `l = max(l, last[s[r]] + 1)`
 
 ---
 
-## All four side by side
+## All five side by side
 
-| # | Approach | Time | Space | Pays for |
-|---|---|---|---|---|
-| 1 | Brute force | O(n · m) → O(n²) unbounded | O(min(n, m)) | Restarting `j` for every `i` |
-| 2 | Set + rebuild | O(n · m) → O(n²) unbounded | O(min(n, m)) | Characters that **stay** (re-added every time) |
-| 3 | Set + delete from l | **O(n)** amortized | O(min(n, m)) | Characters that **leave** (each at most once) |
-| 4 | Dict + jump | **O(n)** | O(min(n, m)) | Nothing extra — `l` jumps |
+| # | File | Approach | Time | Space | Pays for |
+|---|---|---|---|---|---|
+| 1 | `solution1.py` | Brute force | O(n · m) → O(n²) unbounded | O(min(n, m)) | Restarting `j` for every `i` |
+| 2 | `solution2.py` | Set + rebuild | O(n · m) → O(n²) unbounded | O(min(n, m)) | Characters that **stay** (re-added every time) |
+| 3 | `solution3.py` | Set + delete from l (`while`) | **O(n)** amortized | O(min(n, m)) | Characters that **leave** (each at most once) |
+| 4 | `solution4.py` | Set + delete from l (`if`, r waits) | **O(n)** amortized | O(min(n, m)) | Same as 3 |
+| 5 | `solution5.py` | Dict + jump | **O(n)** | O(min(n, m)) | Nothing extra — `l` jumps |
 
-3 and 4 are both O(n). 4 does fewer total operations because `l` doesn't walk through removed chars one by one.
+3, 4 and 5 are all O(n). 5 does fewer total operations because `l` doesn't walk through removed chars one by one.
 
-**Which to use:** 3a is the template (same shape as LC 424 and Minimum Window Substring). 4 is the bonus trick for this problem.
+**Which to use:** Solution 3 is the template (same shape as LC 424 and Minimum Window Substring). Solution 5 is the bonus trick for this problem.
 
 ---
 
@@ -265,14 +288,14 @@ Same fix in one line: `l = max(l, last[s[r]] + 1)`
 | `"a"` | 1 | Single char |
 | `"bbbbb"` | 1 | All same — every step is a duplicate |
 | `"abcdef"` | 6 | All distinct — no shrinking ever |
-| `"abba"` | 2 | Stale index trap for Solution 4 |
+| `"abba"` | 2 | Stale index trap for Solution 5 |
 | `"pwwkew"` | 3 | Answer isn't at the start |
 | `" "` | 1 | Space is a character too |
 
 ## Common mistakes
 
-- **Solution 3a:** using `if` instead of `while` for the shrink (without the 3b structure where `r` waits) → only removes one char, window can still have the duplicate.
-- **Solution 4:** missing the `last[s[r]] >= l` check → `l` moves backwards on `"abba"`.
+- **Solution 3:** using `if` instead of `while` for the shrink (without the Solution 4 structure where `r` waits) → only removes one char, window can still have the duplicate.
+- **Solution 5:** missing the `last[s[r]] >= l` check → `l` moves backwards on `"abba"`.
 - **Window size:** it's `r - l + 1` (inclusive counting), not `r - l`.
 - **Update `max_len` only when the window is valid** — after the shrink / jump, never before.
 
