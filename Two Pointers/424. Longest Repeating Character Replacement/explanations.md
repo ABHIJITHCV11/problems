@@ -96,34 +96,6 @@ class Solution:
 
 **Use this in an interview if you forget the stale-max trick.** It's fully correct and still O(n).
 
-### 2b — Try each letter as the "keep" letter (my earlier working version)
-
-For each letter `c`: longest window with at most k letters that aren't `c`.
-
-```python
-class Solution:
-    def characterReplacement(self, s: str, k: int) -> int:
-        res = 0
-        for c in set(s):
-            l = 0
-            others = 0                  # letters in window that are not c
-            for r in range(len(s)):
-                if s[r] != c:
-                    others += 1
-                while others > k:
-                    if s[l] != c:
-                        others -= 1
-                    l += 1
-                res = max(res, r - l + 1)
-        return res
-```
-
-**Time: O(26 · n)** — one O(n) sliding pass per letter, at most 26 letters. **Space: O(1).**
-
-Same shape as LC 1004 (Max Consecutive Ones III).
-
----
-
 ## Solution 3 — Optimal: stale `max_frq` ⭐
 
 ```python
