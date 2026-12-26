@@ -22,6 +22,10 @@ So the total is n + (n - 1) + ... + 1.
 
 **Why 2^n:** each element has 2 choices, take or skip, so every element doubles the count.
 
+Where the doubling comes from
+
+Every box splits into two: one where you take the element, and one where you skip it. So each element doubles the number of boxes.
+
 ---
 
 ## 2. The take / skip tree
