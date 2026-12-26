@@ -204,17 +204,22 @@ Total = (2ⁿ⁺¹ − 1) × O(1)
 
 | What | Exact count | Big-O | For n = 3 |
 |---|---|---|---|
-| Call stack | n + 1 calls at the deepest point | O(n) | 4 |
-| `xor` | one number per open call | O(n) | 4 |
+| Call stack (each call holds its own `i` and `xor`) | n + 1 calls at the deepest point | O(n) | 4 |
+
+**Isn't `xor` O(1)?** Yes, one `xor` is O(1). But every open call keeps its own, because it still needs it for the skip side. On the all-take path of `[5,1,6]`, 4 of them are alive at once:
+
+```
+dfs(0, xor=0)            still open, holds 0
+  dfs(1, xor=5)          still open, holds 5
+    dfs(2, xor=4)        still open, holds 4
+      dfs(3, xor=2)      base case, holds 2
+```
+
+O(1) per call × (n + 1) open calls = **O(n)**
+
+**What about bits?** XOR never needs more bits than the biggest number in `nums`. The numbers here are small (at most 20, so 5 bits), so each one counts as O(1).
 
 **Why n + 1 calls?** `i` goes from 0 to n: one call to decide each element, plus one for the base case.
-
-```
-dfs(0)              decide 5
-  dfs(1)            decide 1
-    dfs(2)          decide 6
-      dfs(3)        base case: return xor
-```
 
 **Why not all 2ⁿ⁺¹ − 1 calls?** Python goes down one path at a time. The take side finishes and closes before the skip side starts.
 
