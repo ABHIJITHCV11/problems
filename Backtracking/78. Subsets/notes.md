@@ -126,7 +126,7 @@ class Solution:
 | Lists used on the way down | A new one for every take | One shared list |
 | Undo needed? | No | Yes, `pop()` |
 | Copy when saving? | No, nobody changes it later | Yes, `cur[:]` |
-| Extra space | O(n^2), the lists along one path | O(n) |
+| Extra space | O(n²), the lists along one path | O(n) |
 
 Same tree and same time. **Use append + pop by default.**
 
@@ -147,13 +147,13 @@ Same tree and same time. **Use append + pop by default.**
 
 **n = `len(nums)`**, the number of elements in the input. For `[1,2,3]`, n = 3.
 
-**Time = number of boxes x work per box. Space = the longest path down, not the whole tree.**
+**Time = number of boxes × work per box. Space = the longest path down, not the whole tree.**
 
 ### How many boxes?
 
-Each level doubles: S = 1 + 2 + 4 + ... + 2^n
+Each level doubles: S = 1 + 2 + 4 + ... + 2ⁿ
 
-Borrow a 1, let every level pair up (2^k + 2^k = 2^(k+1)), then give the 1 back. For n = 2:
+Borrow a 1, let every level pair up (2ᵏ + 2ᵏ = 2ᵏ⁺¹), then give the 1 back. For n = 2:
 
 ```
 S + 1 = (1) + 1 + 2 + 4
@@ -164,27 +164,38 @@ S + 1 = (1) + 1 + 2 + 4
 S = 8 - 1 = 7
 ```
 
-**Total boxes = 2^(n+1) - 1**
+**Total boxes = 2ⁿ⁺¹ − 1**
 
-- 2^n alone is only the **last level** (the finished subsets).
-- We **add** the levels, so the powers do not add up. 2^(0+1+...+n) would be for multiplying them.
+- 2ⁿ alone is only the **last level** (the finished subsets).
+- We **add** the levels, so the powers do not add up. Powers add only when multiplying: 2¹ × 2² = 2³, but 2¹ + 2² = 6.
 
-### Time: O(n * 2^n)
+### Time: O(n · 2ⁿ)
 
 | Work | Where | Exact count | Big-O | For n = 3 |
 |---|---|---|---|---|
-| `dfs` calls | every box | 2^(n+1) - 1 | O(2^n) | 15 |
-| Copying `cur[:]` | last level only | n * 2^n / 2 | O(n * 2^n) | 12 |
+| `dfs` calls | every box | 2ⁿ⁺¹ − 1 | O(2ⁿ) | 15 |
+| Copying `cur[:]` | last level only | n · 2ⁿ / 2 | O(n · 2ⁿ) | 12 |
 
-**Calls:** 2^(n+1) - 1 = 2 * 2^n - 1. Drop the constant 2 and the -1, so we say O(2^n).
+**Calls:** 2ⁿ⁺¹ − 1 = 2 · 2ⁿ − 1. Drop the constant 2 and the -1, so we say O(2ⁿ).
 
 **Copying:** it happens only at the last level, and most subsets are shorter than n. So "n per copy" is an upper limit, not the exact cost.
 
-- Upper limit: 2^n subsets x n = n * 2^n
-- Exact: each element is taken in half of the subsets, so n * 2^n / 2
-- They differ only by the constant 1/2, so both are O(n * 2^n)
+- Number of copies: 2ⁿ, one per subset
+- Size of each copy: up to n, and n / 2 on average
+- Exact total: 2ⁿ × n / 2
 
-**Total:** O(2^n) + O(n * 2^n) = **O(n * 2^n)**. Copying wins for large n because of the extra n.
+**Putting it together:** calls and copying are separate jobs, so we **add** them.
+
+```
+Total = (2ⁿ⁺¹ − 1)  +  (n · 2ⁿ / 2)
+         calls          copying
+
+      = O(2ⁿ)       +  O(n · 2ⁿ)      drop the constants
+      = O(n · 2ⁿ)                     keep the bigger one
+```
+
+- **Multiply** when one thing happens for each of another (n elements for each copy).
+- **Add** when two jobs are separate (calls, plus copying).
 
 ### Space: O(n) extra
 
@@ -202,22 +213,22 @@ dfs(0)              decide element 0
       dfs(3)        base case: save and return
 ```
 
-**Why not all 2^(n+1) - 1 calls?** Python goes down one path at a time. The take side finishes and its calls close before the skip side starts, so only the calls on the current path are open.
+**Why not all 2ⁿ⁺¹ − 1 calls?** Python goes down one path at a time. The take side finishes and its calls close before the skip side starts, so only the calls on the current path are open.
 
 **Total:** (n + 1) + n = 2n + 1. Drop the constants, so we say **O(n)**.
 
-**The output is separate:** `ans` holds 2^n lists with n * 2^n / 2 elements in total, so O(n * 2^n) if you include it.
+**The output is separate:** `ans` holds 2ⁿ lists with n · 2ⁿ / 2 elements in total, so O(n · 2ⁿ) if you include it.
 
 ### How to say it in an interview
 
-> There are 2^n subsets, and copying each one takes up to n steps, so the time is O(n * 2^n), where n is the length of nums. The extra space is O(n) for the recursion stack and the current list, or O(n * 2^n) including the output.
+> There are 2ⁿ subsets, and copying each one takes up to n steps, so the time is O(n · 2ⁿ), where n is the length of nums. The extra space is O(n) for the recursion stack and the current list, or O(n · 2ⁿ) including the output.
 
 ### Compared with LC 1863
 
 | | Time | Extra space |
 |---|---|---|
-| LC 1863 (XOR) | O(2^n) | O(n) |
-| LC 78 (Subsets) | O(n * 2^n) | O(n) |
+| LC 1863 (XOR) | O(2ⁿ) | O(n) |
+| LC 78 (Subsets) | O(n · 2ⁿ) | O(n) |
 
 LC 1863 returns a number at each leaf, so there is nothing to copy.
 
