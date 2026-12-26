@@ -1,0 +1,230 @@
+# LC 78: Subsets
+
+**Difficulty:** Medium | **Category:** Backtracking | **Pattern:** Take / Skip | **Solved:** 26 Dec 2026 (with hints)
+
+**Problem:** Return all the subsets of `nums` (all elements are different).
+
+**In one line:** Same take/skip tree as LC 1863, but each leaf saves a list instead of returning a number.
+
+> ## Remember this: choose, explore, undo, explore
+>
+> ```python
+> cur.append(nums[i])   # choose
+> dfs(i + 1)            # explore (with it)
+> cur.pop()             # undo
+> dfs(i + 1)            # explore (without it)
+> ```
+>
+> Keep **one shared list** and undo each change. This is the take/skip shape and the best practice.
+>
+> In the loop style (Permutations, N-Queens) it becomes:
+> for each option: choose, explore, undo.
+>
+> When saving an answer, save a **copy**: `ans.append(cur[:])`
+
+---
+
+## 1. The tree
+
+Left = take, right = skip. Example: `[1, 2]`
+
+```
+                      []
+               /              \
+1?           [1]              []
+            /    \           /    \
+2?      [1,2]    [1]       [2]     []
+         save    save      save    save
+```
+
+Answer: `[[1,2], [1], [2], []]`
+
+- The top `[]` means nothing is decided yet. The bottom `[]` is the real empty subset.
+- At `i == len(nums)`, save and return. The take/skip lines below never run.
+
+---
+
+## 2. Best practice: append + pop
+
+```python
+class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:
+        ans = []
+        cur = []
+
+        def dfs(i):
+            if i == len(nums):
+                ans.append(cur[:])    # save a copy
+                return
+
+            cur.append(nums[i])       # choose
+            dfs(i + 1)                # explore
+            cur.pop()                 # undo
+
+            dfs(i + 1)                # skip
+
+        dfs(0)
+        return ans
+```
+
+### Watch `cur` for `[1, 2]`
+
+| Action | `cur` | Saved |
+|---|---|---|
+| append 1 | [1] | |
+| append 2 | [1,2] | [1,2] |
+| pop 2, then skip 2 | [1] | [1] |
+| pop 1, then skip 1 | [] | |
+| append 2 | [2] | [2] |
+| pop 2, then skip 2 | [] | [] |
+
+**Why `pop()`?** The skip side must start with the list exactly as it was before the take.
+
+---
+
+## 3. Why `cur[:]` and not `cur`?
+
+`ans.append(cur)` saves a link to the list, not what is in it right now. The list keeps changing afterwards.
+
+| Save at this moment | `append(cur)` | `append(cur[:])` |
+|---|---|---|
+| `cur` = [1,2] | [[1,2]] | [[1,2]] |
+| `cur` = [1] | [[1], [1]] | [[1,2], [1]] |
+| `cur` = [2] | [[2], [2], [2]] | [[1,2], [1], [2]] |
+| `cur` = [] | [[], [], [], []] | [[1,2], [1], [2], []] |
+
+It is like sharing a live Google Doc vs sending a PDF of it.
+
+**Rule:** if the list will change later, save a copy. `cur[:]`, `cur.copy()` and `list(cur)` all do the same thing.
+
+---
+
+## 4. My first working version: a new list each time
+
+```python
+class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:
+        ans = []
+
+        def dfs(i, res):
+            if i == len(nums):
+                ans.append(res)
+                return
+
+            take = res + [nums[i]]    # new list, res is unchanged
+            skip = res
+
+            dfs(i + 1, take)
+            dfs(i + 1, skip)
+
+        dfs(0, [])
+        return ans
+```
+
+| | New list each time | append + pop |
+|---|---|---|
+| Lists used on the way down | A new one for every take | One shared list |
+| Undo needed? | No | Yes, `pop()` |
+| Copy when saving? | No, nobody changes it later | Yes, `cur[:]` |
+| Extra space | O(n^2), the lists along one path | O(n) |
+
+Same tree and same time. **Use append + pop by default.**
+
+---
+
+## 5. Mistakes I made
+
+| Mistake | Why it is wrong | Fix |
+|---|---|---|
+| `take = res.append(x)` | `append` changes the list and returns `None` | `res + [x]`, or append then pop |
+| `skip = res` after appending | Not a copy, just a second name for the same list | Undo with `pop()` first |
+| `ans` never created | Nowhere to save | `ans = []` outside `dfs` |
+| `return dfs(0, [])` | `dfs` returns nothing here | Call `dfs`, then `return ans` |
+
+---
+
+## 6. Complexity
+
+**n = `len(nums)`**, the number of elements in the input. For `[1,2,3]`, n = 3.
+
+**Time = number of boxes x work per box. Space = the longest path down, not the whole tree.**
+
+### How many boxes?
+
+Each level doubles: S = 1 + 2 + 4 + ... + 2^n
+
+Borrow a 1, let every level pair up (2^k + 2^k = 2^(k+1)), then give the 1 back. For n = 2:
+
+```
+S + 1 = (1) + 1 + 2 + 4
+      =     2   + 2 + 4
+      =         4   + 4
+      =             8
+
+S = 8 - 1 = 7
+```
+
+**Total boxes = 2^(n+1) - 1**
+
+- 2^n alone is only the **last level** (the finished subsets).
+- We **add** the levels, so the powers do not add up. 2^(0+1+...+n) would be for multiplying them.
+
+### Time: O(n * 2^n)
+
+| Work | Where | Exact count | Big-O | For n = 3 |
+|---|---|---|---|---|
+| `dfs` calls | every box | 2^(n+1) - 1 | O(2^n) | 15 |
+| Copying `cur[:]` | last level only | n * 2^n / 2 | O(n * 2^n) | 12 |
+
+**Calls:** 2^(n+1) - 1 = 2 * 2^n - 1. Drop the constant 2 and the -1, so we say O(2^n).
+
+**Copying:** it happens only at the last level, and most subsets are shorter than n. So "n per copy" is an upper limit, not the exact cost.
+
+- Upper limit: 2^n subsets x n = n * 2^n
+- Exact: each element is taken in half of the subsets, so n * 2^n / 2
+- They differ only by the constant 1/2, so both are O(n * 2^n)
+
+**Total:** O(2^n) + O(n * 2^n) = **O(n * 2^n)**. Copying wins for large n because of the extra n.
+
+### Space: O(n) extra
+
+| What | Exact count | Big-O | For n = 3 |
+|---|---|---|---|
+| Call stack | n + 1 calls at the deepest point | O(n) | 4 |
+| `cur` | at most n elements | O(n) | 3 |
+
+**Why n + 1 calls and not n?** `i` goes from 0 to n, and that is n + 1 values. There is one call to decide each of the n elements, plus one more for the base case. For n = 3:
+
+```
+dfs(0)              decide element 0
+  dfs(1)            decide element 1
+    dfs(2)          decide element 2
+      dfs(3)        base case: save and return
+```
+
+**Why not all 2^(n+1) - 1 calls?** Python goes down one path at a time. The take side finishes and its calls close before the skip side starts, so only the calls on the current path are open.
+
+**Total:** (n + 1) + n = 2n + 1. Drop the constants, so we say **O(n)**.
+
+**The output is separate:** `ans` holds 2^n lists with n * 2^n / 2 elements in total, so O(n * 2^n) if you include it.
+
+### How to say it in an interview
+
+> There are 2^n subsets, and copying each one takes up to n steps, so the time is O(n * 2^n), where n is the length of nums. The extra space is O(n) for the recursion stack and the current list, or O(n * 2^n) including the output.
+
+### Compared with LC 1863
+
+| | Time | Extra space |
+|---|---|---|
+| LC 1863 (XOR) | O(2^n) | O(n) |
+| LC 78 (Subsets) | O(n * 2^n) | O(n) |
+
+LC 1863 returns a number at each leaf, so there is nothing to copy.
+
+---
+
+## To do
+
+- [ ] Write the append + pop version from memory
+
+**Next:** LC 39 Combination Sum (same tree, but a number can be taken more than once)
