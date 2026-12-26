@@ -174,20 +174,20 @@ S = 8 - 1 = 7
 | Work | Where | Exact count | Big-O | For n = 3 |
 |---|---|---|---|---|
 | `dfs` calls | every box | 2ⁿ⁺¹ − 1 | O(2ⁿ) | 15 |
-| Copying `cur[:]` | last level only | n · 2ⁿ / 2 | O(n · 2ⁿ) | 12 |
+| Copying `cur[:]` | last level only | 2ⁿ · n/2 | O(n · 2ⁿ) | 12 |
 
 **Calls:** 2ⁿ⁺¹ − 1 = 2 · 2ⁿ − 1. Drop the constant 2 and the -1, so we say O(2ⁿ).
 
 **Copying:** it happens only at the last level, and most subsets are shorter than n. So "n per copy" is an upper limit, not the exact cost.
 
 - Number of copies: 2ⁿ, one per subset
-- Size of each copy: up to n, and n / 2 on average
-- Exact total: 2ⁿ × n / 2
+- Size of each copy: up to n, and n/2 on average
+- Exact total: 2ⁿ · n/2 (number of copies × average size)
 
 **Putting it together:** calls and copying are separate jobs, so we **add** them.
 
 ```
-Total = (2ⁿ⁺¹ − 1)  +  (n · 2ⁿ / 2)
+Total = (2ⁿ⁺¹ − 1)  +  (2ⁿ · n/2)
          calls          copying
 
       = O(2ⁿ)       +  O(n · 2ⁿ)      drop the constants
@@ -217,7 +217,31 @@ dfs(0)              decide element 0
 
 **Total:** (n + 1) + n = 2n + 1. Drop the constants, so we say **O(n)**.
 
-**The output is separate:** `ans` holds 2ⁿ lists with n · 2ⁿ / 2 elements in total, so O(n · 2ⁿ) if you include it.
+### `cur` vs `ans`
+
+| | What it holds | Exact size | Big-O | For n = 3 |
+|---|---|---|---|---|
+| `cur` | the **one** subset being built right now | at most n | O(n) | 3 |
+| `ans` | **all** the finished subsets | 2ⁿ · n/2 elements | O(n · 2ⁿ) | 12 |
+
+Every element copied by `cur[:]` ends up in `ans`, so the size of `ans` equals the copying count.
+
+**How to find the size of `ans`:** ask how many subsets each element appears in. For `[1,2,3]`:
+
+| Element | Subsets that contain it | Count |
+|---|---|---|
+| 1 | [1], [1,2], [1,3], [1,2,3] | 4 |
+| 2 | [2], [1,2], [2,3], [1,2,3] | 4 |
+| 3 | [3], [1,3], [2,3], [1,2,3] | 4 |
+
+Total = 4 + 4 + 4 = 12. Each element is taken in half of the subsets (2ⁿ / 2), and there are n elements, so the total is 2ⁿ · n/2.
+
+**Which space to quote?**
+
+- **Extra space, O(n):** what the algorithm needs to work (call stack + `cur`)
+- **Including the output, O(n · 2ⁿ):** that plus `ans`
+
+In an interview, say both.
 
 ### How to say it in an interview
 
