@@ -14,15 +14,15 @@
 |---|---|---|
 | Rule | Must be contiguous | Any elements, gaps allowed |
 | `[1,3]` from `[1,2,3]`? | No | Yes |
-| How many | n(n + 1) / 2 | 2^n (including the empty one) |
+| How many | n(n + 1) / 2 | 2ⁿ (including the empty one) |
 | For n = 4 | 10 | 16 |
 
 **Why n(n + 1) / 2:** the first element starts n subarrays, the next starts n - 1, ... the last starts 1.
 So the total is n + (n - 1) + ... + 1.
 
-**Why 2^n:** each element has 2 choices, take or skip, so every element doubles the count.
+**Why 2ⁿ:** each element has 2 choices, take or skip, so every element doubles the count.
 
-Where the doubling comes from
+**Where the doubling comes from:**
 
 Every box splits into two: one where you take the element, and one where you skip it. So each element doubles the number of boxes.
 
@@ -165,10 +165,69 @@ Total = 2 + 4 + 3 + 5 + 7 + 1 + 6 + 0 = **28**
 
 ---
 
-## 7. Complexity (to fill in)
+## 7. Complexity
 
-- Time:
-- Space:
+**n = `len(nums)`**, the number of elements in the input. For `[5,1,6]`, n = 3.
+
+**Time = number of boxes × work per box. Space = the longest path down, not the whole tree.**
+
+### Time: O(2ⁿ)
+
+`dfs` runs once for every box in the tree, and each level doubles:
+
+| Level | 0 | 1 | 2 | 3 | Total |
+|---|---|---|---|---|---|
+| Boxes (n = 3) | 1 | 2 | 4 | 8 | 15 |
+
+To add them up, borrow a 1, let every level pair up (2ᵏ + 2ᵏ = 2ᵏ⁺¹), then give the 1 back:
+
+```
+S + 1 = (1) + 1 + 2 + 4 + 8
+      =     2   + 2 + 4 + 8
+      =         4   + 4 + 8
+      =             8   + 8
+      =                 16
+
+S = 16 − 1 = 15
+```
+
+- **Number of calls:** 2ⁿ⁺¹ − 1 exactly. 2ⁿ alone is only the last level.
+- **Work per call:** one XOR and one addition at most, so O(1).
+
+```
+Total = (2ⁿ⁺¹ − 1) × O(1)
+      = 2 · 2ⁿ − 1
+      = O(2ⁿ)            drop the constants
+```
+
+### Space: O(n)
+
+| What | Exact count | Big-O | For n = 3 |
+|---|---|---|---|
+| Call stack | n + 1 calls at the deepest point | O(n) | 4 |
+| `xor` | one number per open call | O(n) | 4 |
+
+**Why n + 1 calls?** `i` goes from 0 to n: one call to decide each element, plus one for the base case.
+
+```
+dfs(0)              decide 5
+  dfs(1)            decide 1
+    dfs(2)          decide 6
+      dfs(3)        base case: return xor
+```
+
+**Why not all 2ⁿ⁺¹ − 1 calls?** Python goes down one path at a time. The take side finishes and closes before the skip side starts.
+
+### Compared with LC 78 Subsets
+
+| | Time | Extra space | Why |
+|---|---|---|---|
+| LC 1863 (XOR) | O(2ⁿ) | O(n) | Each leaf returns a number, nothing to copy |
+| LC 78 (Subsets) | O(n · 2ⁿ) | O(n) | Each leaf copies a list of up to n elements |
+
+### How to say it in an interview
+
+> There are 2 choices per element, so the recursion tree has O(2ⁿ) calls with constant work in each. The time is O(2ⁿ), where n is the length of nums. The space is O(n) for the recursion stack.
 
 ---
 
