@@ -152,79 +152,39 @@ dfs#1  cur=[]
 
 ---
 
-## 5. Time: O(n · n!)
+## 5. Time: O(n! · n)
 
-**Time = boxes × work in each box.** It is a short way to add up the work of every box.
+**Time = work in the last level + work in all the other levels.** Every box does n work.
 
-### Work in each box: n
-
-| Box | What it does | Work |
-|---|---|---|
-| Not full | loop checks all n numbers | n |
-| Full | copies n numbers | n |
-
-The `dfs()` calls inside the loop are other boxes, already counted on their own.
-
-### Number of boxes: O(n!)
-
-| n | Boxes per level | Total | n! | Total ÷ n! |
-|---|---|---|---|---|
-| 3 | 1 + 3 + 6 + 6 | 16 | 6 | 2.67 |
-| 4 | 1 + 4 + 12 + 24 + 24 | 65 | 24 | 2.71 |
-| 5 | 1 + 5 + 20 + 60 + 120 + 120 | 326 | 120 | 2.72 |
-
-n grows, but the last column stays **under 3**. So 3 is a constant, not n.
-
-**Why under 3?** Read n = 4 from the bottom up:
+| Part | Work |
+|---|---|
+| **Last level** | n! boxes × n to copy = **n! · n** |
+| **All other levels** | less than 2 × (n! · n) |
 
 ```
-24      bottom row = n!
-24      ÷ 1        (1 choice was left)
-12      ÷ 2        (2 choices)
- 4      ÷ 3        (3 choices)
- 1      ÷ 4        (4 choices)
+Total = last level  +  all other levels
+      = n! · n      +  (less than 2) · n! · n
+      = O(n! · n)                              drop the constant
 ```
 
-As parts of n!:
+**Example, n = 3:** last level = 6 × 3 = 18, other levels = (1 + 3 + 6) × 3 = 30, total = 48.
 
-```
-1  +  1  +  1/2  +  1/6  +  1/24  + ...     our tree
-1  +  1  +  1/2  +  1/4  +  1/8   + ...     bigger, just halving
-```
-
-1 + 1/2 + 1/4 + ... never goes past 2, so the bottom line is always under 1 + 2 = 3. Ours is smaller still.
-
-### Put together
-
-```
-Total = (under 3 · n!) boxes × n work
-      = O(n · n!)                       drop the 3
-```
-
-**Check, n = 3:** 16 boxes × 3 = 48.
-
-**Why do some solutions say O(n² · n!)?** They count n levels with n! boxes each. That is a safe but loose limit, because the top rows are tiny.
+> **Stop here. Don't go deeper.** The other levels are only a constant times the last level, so they drop out in Big-O.
 
 ---
 
-## 6. Space: O(n) extra
-
-**Space = only what is alive at one moment.**
+## 6. Space
 
 | What | Size |
 |---|---|
-| Call stack | n + 1 calls on one path |
-| `cur` | n |
-| `used` | n |
+| **Extra space** | n + 1 open calls at the deepest point, so **O(n)** |
+| **Output space** | n! lists × n numbers = **O(n! · n)** |
 
-They add up to about 3n, so **O(n)**.
-
-- **The loop does not make it deeper.** Its turns run one after another, and each one closes before the next starts. The loop makes the tree wider (time), not deeper (space).
-- **Output:** `res` holds n! lists of n numbers, so O(n · n!). NeetCode's O(n · n!) space is this output.
+**Why n + 1?** `cur` goes from size 0 to n: `[]`, `[1]`, `[1,2]`, `[1,2,3]` is 4 open calls for n = 3. `cur` and `used` are also size n, so it stays O(n).
 
 ### How to say it in an interview
 
-> There are n! permutations, and each box does n work, so the time is O(n · n!). The extra space is O(n) for the recursion stack, cur and used, not counting the output.
+> The last level has n! boxes and each copies n numbers, so n! · n. The other levels only add a constant factor, so the time is O(n! · n). At most n + 1 calls are open at once, so the extra space is O(n). The output takes O(n! · n).
 
 ---
 
